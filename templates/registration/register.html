@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}注册 · 拾光博客{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-side">
+    <span class="eyebrow">JOIN THE JOURNEY</span>
+    <h1>创建你的<br>写作空间。</h1>
+    <p>注册后系统会自动登录。你发布的每一篇文章都会被安全地关联到自己的账号。</p>
+  </div>
+  <div class="auth-card">
+    <h2>注册</h2>
+    <form method="post" action="{% url 'accounts:register' %}">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
+          {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="button primary full" type="submit">创建账号</button>
+    </form>
+    <p class="auth-switch">已有账号？<a href="{% url 'accounts:login' %}">返回登录</a></p>
+  </div>
+</section>
+{% endblock %}

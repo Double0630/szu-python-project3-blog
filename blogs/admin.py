@@ -1,0 +1,11 @@
+from django.contrib import admin
+
+from .models import Post
+
+
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    list_display = ("title", "owner", "date_added", "updated_at")
+    list_filter = ("owner", "date_added")
+    search_fields = ("title", "text")
+    ordering = ("date_added",)

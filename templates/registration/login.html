@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}登录 · 拾光博客{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-side">
+    <span class="eyebrow">WELCOME BACK</span>
+    <h1>继续记录<br>你的学习。</h1>
+    <p>登录后，可以发布新文章、查看个人文章列表，并编辑自己创建的内容。</p>
+  </div>
+  <div class="auth-card">
+    <h2>登录</h2>
+    {% if form.errors %}<div class="field-error">用户名或密码不正确，请重试。</div>{% endif %}
+    <form method="post" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      <div class="field-group">
+        <label for="{{ form.username.id_for_label }}">用户名</label>
+        {{ form.username }}
+      </div>
+      <div class="field-group">
+        <label for="{{ form.password.id_for_label }}">密码</label>
+        {{ form.password }}
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button primary full" type="submit">登录</button>
+    </form>
+    <p class="auth-switch">还没有账号？<a href="{% url 'accounts:register' %}">立即注册</a></p>
+  </div>
+</section>
+{% endblock %}

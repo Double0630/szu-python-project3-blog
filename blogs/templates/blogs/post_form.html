@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · 拾光博客{% endblock %}
+{% block content %}
+<section class="form-page">
+  <div class="form-intro">
+    <span class="eyebrow">WRITE & REFLECT</span>
+    <h1>{{ page_title }}</h1>
+    <p>把今天的理解写下来。发布后，文章将出现在首页，并归入你的个人文章列表。</p>
+  </div>
+  <form class="editor-card" method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          <div class="field-error">{{ field.errors|striptags }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button class="button primary" type="submit">保存文章</button>
+      <a class="button ghost" href="{% if post %}{% url 'blogs:post_detail' post.id %}{% else %}{% url 'blogs:index' %}{% endif %}">取消</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}关于 · 拾光博客{% endblock %}
+{% block content %}
+<section class="about-page">
+  <span class="eyebrow">ABOUT THIS PROJECT</span>
+  <h1>一个用来记录学习轨迹的<br>Django 博客。</h1>
+  <div class="about-grid">
+    <div>
+      <h2>项目目标</h2>
+      <p>练习 Django 的模型、路由、视图、模板、表单、用户认证与权限控制，完成一个可实际运行的 Web 应用。</p>
+    </div>
+    <div>
+      <h2>核心规则</h2>
+      <p>首页公开阅读；发布与编辑需要登录；文章作者由系统自动绑定；非作者无法编辑他人的文章。</p>
+    </div>
+    <div>
+      <h2>技术栈</h2>
+      <p>Python 3.11、Django 5.2、SQLite、HTML5、CSS3。界面采用响应式布局，不依赖外部前端框架。</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

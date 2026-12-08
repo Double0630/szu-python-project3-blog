@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · 拾光博客{% endblock %}
+{% block content %}
+<article class="article-page">
+  <a class="back-link" href="{% url 'blogs:index' %}">← 返回文章列表</a>
+  <header class="article-header">
+    <span class="tag">学习记录</span>
+    <h1>{{ post.title }}</h1>
+    <div class="article-meta">
+      <span class="avatar">{{ post.owner.username|slice:":1"|upper }}</span>
+      <span>{{ post.owner.username }}</span>
+      <span>·</span>
+      <time>{{ post.date_added|date:"Y年m月d日 H:i" }}</time>
+    </div>
+  </header>
+  <div class="article-body">
+    {{ post.text|linebreaks }}
+  </div>
+  {% if user == post.owner %}
+    <div class="owner-actions">
+      <a class="button primary" href="{% url 'blogs:edit_post' post.id %}">编辑这篇文章</a>
+      <span>只有作者本人可以修改文章。</span>
+    </div>
+  {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}我的文章 · 拾光博客{% endblock %}
+{% block content %}
+<section class="list-page">
+  <div class="list-heading">
+    <div>
+      <span class="eyebrow">MY ARCHIVE</span>
+      <h1>我的文章</h1>
+      <p>这里只显示当前登录用户创建的文章。</p>
+    </div>
+    <a class="button primary" href="{% url 'blogs:new_post' %}">+ 新文章</a>
+  </div>
+  <div class="simple-list">
+    {% for post in posts %}
+      <article class="simple-row">
+        <div>
+          <time>{{ post.date_added|date:"Y.m.d" }}</time>
+          <h3><a href="{% url 'blogs:post_detail' post.id %}">{{ post.title }}</a></h3>
+          <p>{{ post.text|truncatechars:90 }}</p>
+        </div>
+        <a class="read-more" href="{% url 'blogs:edit_post' post.id %}">编辑 →</a>
+      </article>
+    {% empty %}
+      <div class="empty-state compact">
+        <h3>你的文章列表还是空的</h3>
+        <p>从一篇简短的学习记录开始吧。</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}拾光博客 · 首页{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">LEARNING · WRITING · SHARING</span>
+    <h1>记录每一次学习，<br><em>让思考被看见。</em></h1>
+    <p>拾光博客是一个基于 Django 搭建的个人写作空间。注册后可发布文章，所有文章按时间顺序集中展示。</p>
+    <div class="hero-actions">
+      <a class="button primary" href="{% url 'blogs:new_post' %}">开始写作</a>
+      <a class="button ghost" href="{% url 'blogs:about' %}">了解更多</a>
+    </div>
+  </div>
+  <div class="hero-card" aria-hidden="true">
+    <div class="paper-lines"></div>
+    <span class="quote-mark">“</span>
+    <p>学习不是记住答案，<br>而是不断提出更好的问题。</p>
+    <span class="paper-caption">— 写给自己</span>
+  </div>
+</section>
+
+<section class="section-heading">
+  <div>
+    <span class="eyebrow">LATEST NOTES</span>
+    <h2>最新文章</h2>
+  </div>
+  <span class="post-count">共 {{ posts|length }} 篇</span>
+</section>
+
+<section class="post-grid">
+  {% for post in posts %}
+    <article class="post-card">
+      <div class="post-card-top">
+        <span class="tag">学习记录</span>
+        <time>{{ post.date_added|date:"Y.m.d" }}</time>
+      </div>
+      <h3><a href="{% url 'blogs:post_detail' post.id %}">{{ post.title }}</a></h3>
+      <p>{{ post.text|truncatechars:130 }}</p>
+      <div class="post-card-footer">
+        <span class="avatar">{{ post.owner.username|slice:":1"|upper }}</span>
+        <span>{{ post.owner.username }}</span>
+        <a class="read-more" href="{% url 'blogs:post_detail' post.id %}">阅读全文 →</a>
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty-state">
+      <h3>还没有文章</h3>
+      <p>成为第一个在这里留下思考的人。</p>
+      <a class="button primary" href="{% url 'blogs:new_post' %}">写第一篇文章</a>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

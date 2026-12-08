@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}拾光博客{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'blogs/css/style.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="{% url 'blogs:index' %}">
+        <span class="brand-mark">拾</span>
+        <span>拾光博客</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="{% url 'blogs:index' %}">文章</a>
+        <a href="{% url 'blogs:about' %}">关于</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'blogs:my_posts' %}">我的文章</a>
+          <a class="nav-cta" href="{% url 'blogs:new_post' %}">写文章</a>
+          <span class="nav-user">你好，{{ user.username }}</span>
+          <form class="logout-form" action="{% url 'accounts:logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="link-button">退出</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}">登录</a>
+          <a class="nav-cta" href="{% url 'accounts:register' %}">注册</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container message-stack">
+      {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="container page-shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>拾光博客 · Python 程序设计项目三</span>
+      <span>Django 5.2 · SQLite</span>
+    </div>
+  </footer>
+</body>
+</html>
