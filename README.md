@@ -35,6 +35,13 @@ GitHub 仓库：<https://github.com/Double0630/szu-python-project3-blog>
 
 浏览器访问 <http://127.0.0.1:8000/>。
 
+如果 PowerShell 提示“禁止运行脚本”，改用：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
+```
+
 ## 一键运行（macOS / Linux）
 
 ```bash
