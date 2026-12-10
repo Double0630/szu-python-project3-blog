@@ -3,13 +3,13 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import PostForm
-from .models import Post
+from .forms import BlogPostForm
+from .models import BlogPost
 
 
 def index(request):
     """Public home page: all posts in chronological order."""
-    posts = Post.objects.select_related("owner").order_by("date_added")
+    posts = BlogPost.objects.select_related("owner").order_by("date_added")
     return render(request, "blogs/index.html", {"posts": posts})
 
 
@@ -18,22 +18,22 @@ def about(request):
 
 
 def post_detail(request, post_id):
-    post = get_object_or_404(Post.objects.select_related("owner"), id=post_id)
+    post = get_object_or_404(BlogPost.objects.select_related("owner"), id=post_id)
     return render(request, "blogs/post_detail.html", {"post": post})
 
 
 @login_required
 def my_posts(request):
-    posts = Post.objects.filter(owner=request.user).order_by("date_added")
+    posts = BlogPost.objects.filter(owner=request.user).order_by("date_added")
     return render(request, "blogs/my_posts.html", {"posts": posts})
 
 
 @login_required
 def new_post(request):
     if request.method != "POST":
-        form = PostForm()
+        form = BlogPostForm()
     else:
-        form = PostForm(data=request.POST)
+        form = BlogPostForm(data=request.POST)
         if form.is_valid():
             post = form.save(commit=False)
             post.owner = request.user
@@ -46,14 +46,14 @@ def new_post(request):
 
 @login_required
 def edit_post(request, post_id):
-    post = get_object_or_404(Post, id=post_id)
+    post = get_object_or_404(BlogPost, id=post_id)
     if post.owner != request.user:
         raise Http404("不能编辑其他用户创建的文章")
 
     if request.method != "POST":
-        form = PostForm(instance=post)
+        form = BlogPostForm(instance=post)
     else:
-        form = PostForm(instance=post, data=request.POST)
+        form = BlogPostForm(instance=post, data=request.POST)
         if form.is_valid():
             form.save()
             messages.success(request, "文章已更新。")

@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 
-from blogs.models import Post
+from blogs.models import BlogPost
 
 
 class Command(BaseCommand):
@@ -41,7 +41,7 @@ class Command(BaseCommand):
             ),
         ]
         for title, text in samples:
-            post, was_created = Post.objects.get_or_create(
+            post, was_created = BlogPost.objects.get_or_create(
                 title=title, owner=admin, defaults={"text": text}
             )
             if was_created:

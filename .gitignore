@@ -5,3 +5,5 @@ db.sqlite3
 .venv/
 ll_env/
 staticfiles/
+*.log
+.DS_Store

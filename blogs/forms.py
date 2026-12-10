@@ -1,11 +1,11 @@
 from django import forms
 
-from .models import Post
+from .models import BlogPost
 
 
-class PostForm(forms.ModelForm):
+class BlogPostForm(forms.ModelForm):
     class Meta:
-        model = Post
+        model = BlogPost
         fields = ["title", "text"]
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "请输入文章标题"}),

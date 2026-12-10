@@ -1,10 +1,10 @@
 from django.contrib import admin
 
-from .models import Post
+from .models import BlogPost
 
 
-@admin.register(Post)
-class PostAdmin(admin.ModelAdmin):
+@admin.register(BlogPost)
+class BlogPostAdmin(admin.ModelAdmin):
     list_display = ("title", "owner", "date_added", "updated_at")
     list_filter = ("owner", "date_added")
     search_fields = ("title", "text")

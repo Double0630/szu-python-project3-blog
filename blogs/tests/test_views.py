@@ -2,19 +2,19 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from blogs.models import Post
+from blogs.models import BlogPost
 
 
 class BlogViewTests(TestCase):
     def setUp(self):
         self.alice = User.objects.create_user(username="alice", password="Pass12345!")
         self.bob = User.objects.create_user(username="bob", password="Pass12345!")
-        self.alice_post = Post.objects.create(
+        self.alice_post = BlogPost.objects.create(
             title="Alice 的文章", text="Alice 的内容", owner=self.alice
         )
 
     def test_index_is_public_and_chronological(self):
-        Post.objects.create(title="Bob 的文章", text="Bob 的内容", owner=self.bob)
+        BlogPost.objects.create(title="Bob 的文章", text="Bob 的内容", owner=self.bob)
         response = self.client.get(reverse("blogs:index"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Alice 的文章")
@@ -44,7 +44,7 @@ class BlogViewTests(TestCase):
             reverse("blogs:new_post"),
             {"title": "新文章", "text": "新的内容"},
         )
-        post = Post.objects.get(title="新文章")
+        post = BlogPost.objects.get(title="新文章")
         self.assertRedirects(response, reverse("blogs:post_detail", args=[post.id]))
         self.assertEqual(post.owner, self.alice)
 
@@ -68,7 +68,7 @@ class BlogViewTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_my_posts_only_shows_current_users_posts(self):
-        Post.objects.create(title="Bob 的文章", text="Bob 的内容", owner=self.bob)
+        BlogPost.objects.create(title="Bob 的文章", text="Bob 的内容", owner=self.bob)
         self.client.login(username="alice", password="Pass12345!")
         response = self.client.get(reverse("blogs:my_posts"))
         self.assertContains(response, "Alice 的文章")

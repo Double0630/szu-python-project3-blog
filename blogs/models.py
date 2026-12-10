@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.db import models
 
 
-class Post(models.Model):
+class BlogPost(models.Model):
     """A blog post owned by exactly one user."""
 
     title = models.CharField("标题", max_length=200)
