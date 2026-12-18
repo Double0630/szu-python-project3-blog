@@ -4,6 +4,12 @@
 
 GitHub 仓库：<https://github.com/Double0630/szu-python-project3-blog>
 
+## 实验报告
+
+- Overleaf 源码：[report/main.tex](report/main.tex)
+- 编译后的报告：[report/main.pdf](report/main.pdf)
+- 报告目录说明：[report/README.md](report/README.md)
+
 ## 功能
 
 - 首页按 `date_added` 时间顺序展示全部文章
@@ -90,6 +96,7 @@ blogs/              BlogPost 模型、表单、视图、模板、静态样式和
 accounts/           注册、登录、退出
 docs/screenshots/   README 页面预览图片
 templates/          基础模板与认证模板
+report/             实验报告 LaTeX 源码、彩色截图与 PDF
 ```
 
 ## 数据初始化

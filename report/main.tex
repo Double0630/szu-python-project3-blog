@@ -1,0 +1,394 @@
+% !TeX program = xelatex
+% ============================================================
+%  深圳大学实验报告：基于 Django 的个人博客系统
+% ============================================================
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{Noto Serif CJK SC}
+  {\setCJKmainfont{Noto Serif CJK SC}}
+  {\setCJKmainfont[AutoFakeBold=2]{SimSun}}
+\IfFontExistsTF{Noto Sans CJK SC}
+  {\setCJKsansfont{Noto Sans CJK SC}}
+  {\setCJKsansfont[AutoFakeBold=2]{SimHei}}
+\IfFontExistsTF{Noto Sans Mono CJK SC}
+  {\setCJKmonofont{Noto Sans Mono CJK SC}}
+  {\setCJKmonofont{SimSun}}
+
+\usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.2cm,bottom=2.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage[hidelinks]{hyperref}
+
+% 全文文字统一为黑色，仅保留浅灰色作为图表底色和分隔线。
+\definecolor{accent}{HTML}{000000}
+\definecolor{deepgreen}{HTML}{000000}
+\definecolor{ink}{HTML}{000000}
+\definecolor{softgray}{HTML}{F5F5F5}
+\definecolor{linegray}{HTML}{BDBDBD}
+
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\linespread{1.14}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=\ttfamily,
+  backgroundcolor=\color{softgray},
+  frame=single,
+  rulecolor=\color{linegray},
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=5pt,
+  belowskip=4pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 深圳大学实验报告}
+\fancyhead[R]{\small Python 程序设计·项目三}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+\color{black}
+
+% ============================================================
+% 封面
+% ============================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.7cm}
+  {\Huge\bfseries 深 \quad 圳 \quad 大 \quad 学 \quad 实 \quad 验 \quad 报 \quad 告\par}
+  \vspace{1.25cm}
+  {\rule{0.72\textwidth}{1.2pt}\par}
+  \vspace{1.15cm}
+
+  {\Large
+  \noindent\makebox[3.3cm][l]{\bfseries 课程名称}\underline{\makebox[8.2cm][c]{Python 程序设计}}\par}
+  \vspace{0.55cm}
+  {\Large
+  \noindent\makebox[3.3cm][l]{\bfseries 项目名称}\underline{\makebox[8.2cm][c]{基于 Django 的个人博客系统}}\par}
+  \vspace{0.55cm}
+  {\Large
+  \noindent\makebox[3.3cm][l]{\bfseries 学 \qquad 院}\underline{\makebox[8.2cm][c]{人工智能学院}}\par}
+  \vspace{0.55cm}
+  {\Large
+  \noindent\makebox[3.3cm][l]{\bfseries 专 \qquad 业}\underline{\makebox[8.2cm][c]{人工智能 IEEE 荣誉班}}\par}
+  \vspace{0.55cm}
+  {\Large
+  \noindent\makebox[3.3cm][l]{\bfseries 指导教师}\underline{\makebox[8.2cm][c]{舒婷}}\par}
+  \vspace{0.55cm}
+  {\Large
+  \noindent\makebox[3.3cm][l]{\bfseries 报 \quad 告 \quad 人}\underline{\makebox[4.6cm][c]{庞文双}}
+  \hspace{0.35cm}
+  \textbf{学号}\underline{\makebox[3.2cm][c]{2025681100}}\par}
+  \vspace{0.55cm}
+  {\Large
+  \noindent\makebox[3.3cm][l]{\bfseries 实验时间}\underline{\makebox[8.2cm][c]{2026 年 12 月}}\par}
+  \vspace{0.55cm}
+  {\Large
+  \noindent\makebox[3.3cm][l]{\bfseries 提交时间}\underline{\makebox[8.2cm][c]{2026 年 12 月}}\par}
+
+  \vfill
+  {\Large\bfseries 教 务 处 制\par}
+  \vspace{0.5cm}
+\end{titlepage}
+
+% ============================================================
+% 正文
+% ============================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{实验目的}
+
+本实验以课程第 18、19 章中的 Learning Log 为参照，设计并实现一个基于 Django 的个人博客系统。主要目标如下：
+\begin{itemize}
+  \small
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \setlength{\topsep}{1pt}
+  \setlength{\partopsep}{0pt}
+  \item 理解 Django 项目与应用分工，掌握 MTV 请求处理流程；
+  \item 设计 \texttt{BlogPost} 模型，完成迁移、后台注册和数据初始化；
+  \item 实现文章页面、发布编辑表单与个人文章列表；
+  \item 完成注册登录、作者归属与编辑权限控制；
+  \item 通过 9 项自动化测试和浏览器操作验证系统。
+\end{itemize}
+\vspace{-2pt}
+\noindent\textbf{项目仓库地址：}\url{https://github.com/Double0630/szu-python-project3-blog}\par
+
+\section{需求分析与实验环境}
+
+\subsection{功能需求}
+
+系统面向希望记录学习过程的个人用户。首页负责展示站点信息和全部文章，访客可以浏览首页与文章详情；注册用户登录后可以发布文章、查看自己的文章列表并编辑自己创建的内容；文章作者和创建时间由系统自动记录，非作者不能修改他人文章。基于这一目标，系统将“公开阅读”和“受保护写入”分离：读操作保持开放，新增、编辑和个人文章列表则要求用户先完成身份认证，从而兼顾博客的公开性与数据安全。
+
+\subsection{实验环境}
+
+系统在 Windows 11 环境下使用 Python 3.11 和 Django 5.2.20 完成，数据库采用 SQLite 3，前端由 HTML5、CSS3 和 Django Template Language 构成。开发过程中通过 \texttt{python manage.py runserver} 启动本地服务，并编写 9 项 Django TestCase 测试验证主要业务流程。项目仓库中包含依赖清单、运行说明和演示数据初始化命令。
+
+\section{系统设计与实现}
+
+\subsection{总体架构}
+
+项目采用 Django 默认的 MTV 模式。浏览器请求首先进入顶层 URL 配置，再分发到 \texttt{blogs} 或 \texttt{accounts} 应用；视图负责业务逻辑并访问模型，模板负责最终页面渲染。系统由项目配置、博客应用和账户应用三部分组成，请求处理流程如图 \ref{fig:architecture} 所示。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.3cm and 1.05cm,
+    box/.style={draw=linegray,fill=softgray,rounded corners=4pt,minimum width=3.1cm,minimum height=1.15cm,align=center,font=\small},
+    app/.style={draw=ink,fill=white,rounded corners=4pt,minimum width=3.3cm,minimum height=1.15cm,align=center,font=\small\bfseries},
+    arrow/.style={-{Latex[length=2mm]},thick,draw=ink}
+  ]
+    \node[box] (browser) {浏览器 / 用户};
+    \node[box,right=of browser] (urls) {URL 路由};
+    \node[box,right=of urls] (views) {视图 View};
+    \node[box,below=of views] (models) {模型 Model};
+    \node[box,left=of models] (db) {SQLite 数据库};
+    \node[app,below=of urls] (templates) {HTML 模板};
+    \draw[arrow] (browser) -- (urls);
+    \draw[arrow] (urls) -- (views);
+    \draw[arrow] (views) -- (models);
+    \draw[arrow] (models) -- (db);
+    \draw[arrow] (views) -- (templates);
+    \draw[arrow] (templates) -- (browser);
+  \end{tikzpicture}
+  \caption{Django 博客系统的 MTV 请求处理流程}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{数据模型设计}
+
+数据层围绕任务要求的 \texttt{BlogPost} 模型展开。标题使用 \texttt{CharField(200)} 保存，正文使用 \texttt{TextField}，创建时间由 \texttt{date\_added} 自动写入，并额外增加 \texttt{updated\_at} 记录最近修改时间。作者字段采用指向 Django 内置 \texttt{User} 的外键，设置 \texttt{on\_delete=CASCADE} 与 \texttt{related\_name="blog\_posts"}，既保证用户删除后其文章一并清理，也便于从用户对象反向访问文章。模型在 \texttt{Meta} 中设置 \texttt{ordering=["date\_added"]}，使默认查询结果保持时间顺序。完成模型后，通过 \texttt{makemigrations} 与 \texttt{migrate} 生成数据表，并在 \texttt{admin.py} 中注册模型，便于在管理后台查看和维护内容。
+
+\subsection{路由与业务功能}
+
+路由集中在应用级 \texttt{urls.py} 中，并按页面职责进行划分。根路径由 \texttt{index} 视图处理，公开显示全部文章；\texttt{/post/<id>/} 对应文章详情页，同样允许匿名访问；\texttt{/post/new/} 和 \texttt{/post/<id>/edit/} 分别用于新增和编辑文章，通过 \texttt{@login\_required} 限制未登录访问；\texttt{/my-posts/} 只显示当前用户的文章。账户相关页面挂载在 \texttt{/accounts/} 下，包括注册、登录和退出。这样的划分使用户能够公开阅读博客内容，同时确保所有写操作都经过身份认证。
+
+\subsection{表单、认证与作者权限}
+
+发布和编辑共用 \texttt{BlogPostForm}。该表单继承 \texttt{ModelForm}，只暴露标题与正文两个字段，避免用户通过请求参数直接篡改作者。新增文章时先调用 \texttt{form.save(commit=False)} 得到尚未保存的对象，再补充 \texttt{owner=request.user} 后写入数据库。核心实现如下：
+
+\begin{lstlisting}[language=Python]
+@login_required
+def new_post(request):
+    if request.method == "POST":
+        form = BlogPostForm(data=request.POST)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.owner = request.user
+            post.save()
+            return redirect("blogs:post_detail", post_id=post.id)
+    else:
+        form = BlogPostForm()
+    return render(request, "blogs/post_form.html", {"form": form})
+\end{lstlisting}
+
+编辑视图在展示表单前比较文章作者与当前用户，若二者不同则抛出 \texttt{Http404}，避免非作者查看或修改文章。注册功能复用 Django 的 \texttt{UserCreationForm}，表单验证通过后保存用户并调用 \texttt{login()} 完成自动登录。通过作者外键、登录装饰器和请求方法判断，系统把“是否登录”和“是否有权操作”落实到了每一次写请求中。
+
+\subsection{作者主要工作与贡献}
+
+本项目围绕课程第 18、19 章要求，作者完成的主要工作与贡献如下：
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{需求与架构}：确定“公开阅读、登录发布、作者编辑”的功能边界，并建立 Django MTV 项目结构。
+  \item \textbf{数据模型}：设计 \texttt{BlogPost} 模型，增加创建时间、更新时间和作者外键，完成迁移与后台注册。
+  \item \textbf{路由与视图}：实现首页、详情、发布、编辑和个人文章列表，并将公开页面与受保护页面分开。
+  \item \textbf{表单与认证}：使用 \texttt{ModelForm} 实现发布和编辑，接入注册、登录、退出及自动登录流程。
+  \item \textbf{权限控制}：新增文章时在服务端绑定当前用户，编辑时校验作者身份，非作者访问返回 HTTP 404。
+  \item \textbf{测试与复现}：编写 9 项自动化测试、演示数据命令、运行脚本和 README，保证项目可验证、可复现。
+\end{itemize}
+
+该项目没有直接照搬 Learning Log 的主题—条目结构，而是将其简化为单层博客文章结构，同时保留用户归属与权限控制，使功能边界、数据关系和测试验证相互一致。
+\section{实验过程}
+
+实验首先从开发环境与项目骨架入手。在 Windows 11 中创建独立虚拟环境并安装 Django 5.2.20，随后使用 \texttt{django-admin startproject} 建立项目配置，使用 \texttt{startapp} 创建 \texttt{blogs} 和 \texttt{accounts} 两个应用。项目配置阶段在 \texttt{settings.py} 中注册应用，设置中文界面、上海时区、SQLite 数据库以及登录和退出后的跳转地址；在顶层 \texttt{urls.py} 中把账户页面挂载到 \texttt{/accounts/}，其余请求交给博客应用处理。通过这一阶段，项目结构被划分为配置层、业务应用层和公共模板层，为后续开发提供了清晰边界。
+
+数据层实现从 \texttt{BlogPost} 模型开始。模型除标题、正文和创建时间外，还增加更新时间与作者外键；作者字段关联 Django 内置用户模型，并设置级联删除和反向查询名称。模型完成后执行 \texttt{makemigrations} 与 \texttt{migrate} 生成数据库表，并在 \texttt{admin.py} 中注册模型。为了避免每次演示都手工录入数据，进一步编写 \texttt{seed\_demo} 管理命令：该命令自动创建超级用户和三篇示例文章，重复执行时不会重复插入相同标题的数据。借助该命令，项目下载后可以快速得到可观察、可编辑的初始内容。
+
+业务逻辑实现围绕路由与视图展开。首页视图查询全部文章并按 \texttt{date\_added} 排序；详情视图根据文章编号读取单条记录；新增视图在 GET 请求中显示空表单，在 POST 请求中验证并保存数据；编辑视图先取得指定文章，再根据请求方法决定回填或更新；个人文章列表则通过 \texttt{filter(owner=request.user)} 只返回当前登录用户的数据。路由配置中把公开页面与受保护页面分开，使首页和详情允许匿名访问，而新增、编辑和个人列表统一使用登录装饰器。
+
+页面实现采用 Django 模板继承机制。基础模板集中定义页头、导航、消息提示和页脚，并根据 \texttt{user.is\_authenticated} 切换登录、注册、用户名、写文章、我的文章和退出入口；首页模板使用文章卡片按时间顺序展示标题、摘要、作者和日期；详情模板负责呈现完整正文；表单模板复用 \texttt{BlogPostForm} 渲染标题与正文输入框。样式部分使用独立 CSS 完成卡片布局、表单状态、消息提示和移动端适配，使页面在桌面与窄屏环境下都能正常使用。
+
+认证与权限实现贯穿了所有写操作。注册页面复用 \texttt{UserCreationForm}，验证成功后调用 \texttt{login()} 建立会话；登录和退出使用 Django 自带视图，并通过配置项统一跳转行为。发布文章时，表单只提交标题和正文，视图在保存前将当前用户写入 \texttt{owner} 字段，避免客户端伪造作者；编辑文章时，先比较文章作者与请求用户，不一致时直接返回 HTTP 404；个人文章列表则从查询层限制数据范围。由此形成“公开阅读、登录写入、作者编辑”的访问规则。
+
+测试与排错阶段共编写 9 项 TestCase，分别验证首页和详情的公开访问、未登录发布跳转、新增文章作者绑定、作者编辑、非作者编辑返回 404、个人文章过滤及注册自动登录。测试过程中出现过测试模块与自动生成 \texttt{tests.py} 文件同名的问题，导致测试发现失败；将测试文件整理到独立的 \texttt{tests/} 包后解决。另一个问题是 SQLite 数据库文件无法写入，通过核对项目目录权限并重新执行迁移排除故障。完成功能验证后，补充 \texttt{requirements.txt}、README、演示数据命令以及 Windows 和 Linux 启动脚本，使项目可以从 GitHub 下载后直接安装运行。
+
+为保证结果可复现，在已激活的虚拟环境中按以下顺序执行：
+
+\begin{lstlisting}[language=bash]
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+\end{lstlisting}
+
+其中 \texttt{seed\_demo} 会自动创建 \texttt{admin} 账号和三篇演示文章；\texttt{runserver} 启动后访问 \texttt{http://127.0.0.1:8000/}。Windows 和 Linux 一键脚本内部包含相同步骤，因此从 GitHub 下载后不需要手工修改数据库或路径。
+
+\section{实验结果}
+
+\subsection{页面展示}
+
+首页使用文章卡片按时间顺序展示内容，并提供清晰的文章入口；未登录状态下显示“登录”和“注册”，登录后显示用户名、写文章、我的文章和退出入口。首页运行效果如 \mbox{图~\ref{fig:home}~所示}。
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{home.jpg}{\includegraphics[width=0.80\textwidth]{home.jpg}}{\IfFileExists{figs/home.jpg}{\includegraphics[width=0.80\textwidth]{figs/home.jpg}}{%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \useasboundingbox (0,0) rectangle (12.6,5.55);
+    \fill[rounded corners=6pt,fill=softgray] (0,0) rectangle (12.6,5.55);
+    \fill[white] (0,4.72) rectangle (12.6,5.55);
+    \draw[linegray] (0,4.72) -- (12.6,4.72);
+    \draw[ink,fill=white] (0.42,5.14) circle (0.16);
+    \node[text=black,font=\scriptsize\bfseries] at (0.42,5.14) {拾};
+    \node[anchor=west,font=\small\bfseries] at (0.68,5.14) {拾光博客};
+    \node[anchor=east,font=\scriptsize,text=black] at (12.15,5.14) {文章 \quad 关于 \quad 登录 \quad 注册};
+    \node[anchor=west,text=black,font=\scriptsize\bfseries] at (0.75,4.25) {LEARNING · WRITING};
+    \node[anchor=north west,text width=5.9cm,align=left,font=\Large\bfseries] at (0.75,4.02)
+      {记录每一次学习，\\让思考被看见。};
+    \draw[rounded corners=5pt,fill=white,draw=ink] (0.75,1.78) rectangle (2.45,2.20);
+    \node[text=black,font=\scriptsize\bfseries] at (1.60,1.99) {开始写作};
+    \draw[rounded corners=5pt,fill=white,draw=linegray] (2.62,1.78) rectangle (4.12,2.20);
+    \node[font=\scriptsize] at (3.37,1.99) {了解更多};
+    \fill[white,rounded corners=5pt] (7.45,2.05) rectangle (11.8,4.35);
+    \draw[linegray,rounded corners=5pt] (7.45,2.05) rectangle (11.8,4.35);
+    \node[anchor=west,text=black,font=\Large\bfseries] at (7.75,3.88) {“};
+    \node[anchor=west,text width=3.55cm,align=left,font=\small\bfseries] at (7.75,3.46)
+      {学习不是记住答案，\\而是不断提出更好的问题。};
+    \node[anchor=west,text=black,font=\scriptsize] at (7.75,2.38) {— 写给自己};
+    \node[anchor=west,text=black,font=\scriptsize\bfseries] at (0.75,1.40) {最新文章};
+    \foreach \x/\title in {0.55/{Django 项目起步},4.55/{理解 MTV 架构},8.55/{表单与数据归属}} {
+      \fill[white,rounded corners=4pt] (\x,0.15) rectangle ++(3.55,1.08);
+      \draw[linegray,rounded corners=4pt] (\x,0.15) rectangle ++(3.55,1.08);
+      \fill[softgray,rounded corners=4pt] (\x+0.18,0.86) rectangle ++(0.9,0.18);
+      \node[anchor=west,text=black,font=\tiny\bfseries] at (\x+0.22,0.95) {学习记录};
+      \node[anchor=west,text width=3.15cm,align=left,font=\scriptsize\bfseries] at (\x+0.18,0.52) {\title};
+    }
+  \end{tikzpicture}}}
+  \caption{博客首页界面：文章按时间顺序展示，导航随登录状态变化}
+  \label{fig:home}
+\end{figure}
+
+登录后进入文章编辑页面，标题与正文由 \texttt{BlogPostForm} 渲染；提交后跳转到文章详情。随后点击“编辑这篇文章”修改正文，页面提示“文章已更新”，证明新增与编辑流程均已跑通，如图 \ref{fig:editor-detail} 所示。
+
+\begin{figure}[H]
+  \centering
+  \IfFileExists{workflow.jpg}{\includegraphics[width=0.96\textwidth]{workflow.jpg}}{\IfFileExists{figs/workflow.jpg}{\includegraphics[width=0.96\textwidth]{figs/workflow.jpg}}{%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \useasboundingbox (0,0) rectangle (12.7,4.55);
+    \fill[white,rounded corners=5pt] (0,0) rectangle (6.10,4.55);
+    \draw[linegray,rounded corners=5pt] (0,0) rectangle (6.10,4.55);
+    \fill[softgray] (0,3.95) rectangle (6.10,4.55);
+    \draw[ink,fill=white] (0.32,4.28) circle (0.12);
+    \node[text=black,font=\tiny\bfseries] at (0.32,4.28) {拾};
+    \node[anchor=west,font=\scriptsize\bfseries] at (0.50,4.28) {拾光博客};
+    \node[anchor=west,text=black,font=\tiny\bfseries] at (0.45,3.38) {WRITE};
+    \node[anchor=west,font=\large\bfseries] at (0.45,3.02) {写新文章};
+    \node[anchor=north west,text width=2.0cm,align=left,text=black,font=\tiny] at (0.45,2.78)
+      {把今天的理解写下来。};
+    \fill[white,rounded corners=4pt] (2.65,0.38) rectangle (5.78,3.70);
+    \draw[linegray,rounded corners=4pt] (2.65,0.38) rectangle (5.78,3.70);
+    \node[anchor=west,font=\tiny\bfseries] at (2.92,3.36) {标题};
+    \draw[linegray,rounded corners=2pt] (2.92,2.90) rectangle (5.52,3.24);
+    \node[anchor=west,font=\tiny] at (3.02,3.07) {Django 个人博客};
+    \node[anchor=west,font=\tiny\bfseries] at (2.92,2.57) {正文};
+    \draw[linegray,rounded corners=2pt] (2.92,1.18) rectangle (5.52,2.43);
+    \node[anchor=north west,text width=2.28cm,align=left,font=\tiny,text=black] at (3.02,2.30)
+      {Django ModelForm 自动生成字段。\\保存时绑定当前登录用户。};
+    \draw[rounded corners=3pt,fill=white,draw=ink] (2.92,0.63) rectangle (3.95,0.96);
+    \node[text=black,font=\tiny\bfseries] at (3.43,0.80) {保存文章};
+
+    \fill[white,rounded corners=5pt] (6.60,0) rectangle (12.70,4.55);
+    \draw[linegray,rounded corners=5pt] (6.60,0) rectangle (12.70,4.55);
+    \fill[softgray] (6.60,3.95) rectangle (12.70,4.55);
+    \draw[ink,fill=white] (6.92,4.28) circle (0.12);
+    \node[text=black,font=\tiny\bfseries] at (6.92,4.28) {拾};
+    \node[anchor=west,font=\scriptsize\bfseries] at (7.10,4.28) {拾光博客};
+    \node[anchor=west,text=black,font=\tiny\bfseries] at (7.00,3.42) {学习记录};
+    \node[anchor=west,text width=5.45cm,align=left,font=\normalsize\bfseries] at (7.00,2.98)
+      {用 Django 搭建博客};
+    \node[anchor=west,text=black,font=\tiny] at (7.00,2.38) {admin \quad · \quad 2026 年 12 月};
+    \draw[linegray] (7.00,2.20) -- (12.30,2.20);
+    \node[anchor=north west,text width=5.25cm,align=left,font=\tiny] at (7.00,2.05)
+      {今天完成了博客系统的第一个可运行版本。\\[3pt]
+       通过 ModelForm 创建文章表单，在视图中绑定当前用户。\\[3pt]
+       补充：编辑功能已完成，非作者访问会返回 404。};
+    \draw[rounded corners=3pt,fill=white,draw=ink] (7.00,0.56) rectangle (8.35,0.91);
+    \node[text=black,font=\tiny\bfseries] at (7.68,0.74) {编辑这篇文章};
+  \end{tikzpicture}}}
+  \vspace{1pt}
+  \begin{minipage}[t]{0.48\textwidth}\centering\small (a) 发布文章表单\end{minipage}\hfill
+  \begin{minipage}[t]{0.48\textwidth}\centering\small (b) 编辑成功后的文章详情\end{minipage}
+  \caption{新增文章与编辑文章的操作结果}
+  \label{fig:editor-detail}
+\end{figure}
+
+\subsection{自动化测试}
+
+执行 \texttt{python manage.py test} 后，9 项测试全部通过，Django 系统检查未发现异常。测试覆盖首页与详情页的公开访问、未登录用户发布文章时跳转登录页、新增文章自动绑定作者、作者编辑文章、非作者编辑返回 HTTP 404、“我的文章”仅显示当前用户内容，以及注册后自动建立登录会话等关键流程。测试结果说明系统的公开阅读、身份认证、数据归属和编辑授权能够在同一套请求链路中正确协同。
+
+\section{讨论与总结}
+
+从实现结果看，项目已经完成从数据建模到权限控制的完整 Web 开发链路。Django 的 MTV 分层使页面展示、业务逻辑与数据访问保持清晰边界；\texttt{ModelForm} 减少了重复的表单验证代码；内置认证系统则为注册、登录和会话管理提供了可靠基础。
+
+实验重点处理了数据归属问题。保存文章时先取得未入库的对象，再补充当前用户作为作者；编辑文章时在进入表单处理之前比较文章作者与请求用户，只有文章作者能够修改内容。这一设计把登录保护与作者校验分开处理：前者回答“是否登录”，后者回答“是否有权操作”，从而避免仅依赖页面隐藏按钮造成越权风险。
+
+系统仍有进一步改进空间。首页当前一次性加载全部文章，数据规模增大后应增加分页；文章暂不支持图片上传、标签和搜索，可继续扩展媒体文件配置与全文检索；当前使用开发服务器和 SQLite，适合课程演示，但正式部署时应切换 PostgreSQL、关闭 DEBUG 并配置静态文件；此外还可以加入删除确认、文章草稿和修改历史等功能。通过本次实验可以看出，Web 项目不仅需要完成页面和接口，还需要把目录组织、运行环境、数据归属、测试验证和文档说明作为整体工程一并考虑。
+
+\newpage
+
+% ============================================================
+% 教师批阅页
+% ============================================================
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=0.8pt,color=ink]
+    ($(current page.north west)+(1.7cm,-2.2cm)$) rectangle
+    ($(current page.south east)+(-1.7cm,2.0cm)$);
+\end{tikzpicture}
+
+\vspace*{0.5cm}
+\noindent\textbf{\large 指导教师批阅意见：}
+\vspace{5.2cm}
+
+\noindent\textbf{\large 成绩评定：}
+\vspace{3.0cm}
+
+\hfill\textbf{指导教师签字：}\hspace{3.5cm}\par
+\vspace{0.8cm}
+\hfill\textbf{年 \qquad 月 \qquad 日}\par
+\vspace{1.2cm}
+
+\noindent\textbf{备注：}
+\vspace{0.3cm}
+
+\noindent\small
+1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\par
+\noindent\small
+2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。\par
+
+\end{document}
