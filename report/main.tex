@@ -210,44 +210,28 @@ def new_post(request):
 
 编辑视图在展示表单前比较文章作者与当前用户，若二者不同则抛出 \texttt{Http404}，避免非作者查看或修改文章。注册功能复用 Django 的 \texttt{UserCreationForm}，表单验证通过后保存用户并调用 \texttt{login()} 完成自动登录。通过作者外键、登录装饰器和请求方法判断，系统把“是否登录”和“是否有权操作”落实到了每一次写请求中。
 
-\subsection{作者主要工作与贡献}
 
-本项目围绕课程第 18、19 章要求，作者完成的主要工作与贡献如下：
-\begin{itemize}
-  \setlength{\itemsep}{1pt}
-  \item \textbf{需求与架构}：确定“公开阅读、登录发布、作者编辑”的功能边界，并建立 Django MTV 项目结构。
-  \item \textbf{数据模型}：设计 \texttt{BlogPost} 模型，增加创建时间、更新时间和作者外键，完成迁移与后台注册。
-  \item \textbf{路由与视图}：实现首页、详情、发布、编辑和个人文章列表，并将公开页面与受保护页面分开。
-  \item \textbf{表单与认证}：使用 \texttt{ModelForm} 实现发布和编辑，接入注册、登录、退出及自动登录流程。
-  \item \textbf{权限控制}：新增文章时在服务端绑定当前用户，编辑时校验作者身份，非作者访问返回 HTTP 404。
-  \item \textbf{测试与复现}：编写 9 项自动化测试、演示数据命令、运行脚本和 README，保证项目可验证、可复现。
-\end{itemize}
-
-该项目没有直接照搬 Learning Log 的主题—条目结构，而是将其简化为单层博客文章结构，同时保留用户归属与权限控制，使功能边界、数据关系和测试验证相互一致。
 \section{实验过程}
 
-实验首先从开发环境与项目骨架入手。在 Windows 11 中创建独立虚拟环境并安装 Django 5.2.20，随后使用 \texttt{django-admin startproject} 建立项目配置，使用 \texttt{startapp} 创建 \texttt{blogs} 和 \texttt{accounts} 两个应用。项目配置阶段在 \texttt{settings.py} 中注册应用，设置中文界面、上海时区、SQLite 数据库以及登录和退出后的跳转地址；在顶层 \texttt{urls.py} 中把账户页面挂载到 \texttt{/accounts/}，其余请求交给博客应用处理。通过这一阶段，项目结构被划分为配置层、业务应用层和公共模板层，为后续开发提供了清晰边界。
+\subsection{环境搭建与项目配置}
 
-数据层实现从 \texttt{BlogPost} 模型开始。模型除标题、正文和创建时间外，还增加更新时间与作者外键；作者字段关联 Django 内置用户模型，并设置级联删除和反向查询名称。模型完成后执行 \texttt{makemigrations} 与 \texttt{migrate} 生成数据库表，并在 \texttt{admin.py} 中注册模型。为了避免每次演示都手工录入数据，进一步编写 \texttt{seed\_demo} 管理命令：该命令自动创建超级用户和三篇示例文章，重复执行时不会重复插入相同标题的数据。借助该命令，项目下载后可以快速得到可观察、可编辑的初始内容。
+在 Windows 11 中创建独立虚拟环境并安装 Django 5.2.20，使用 \texttt{django-admin startproject} 与 \texttt{startapp} 建立项目及 \texttt{blogs}、\texttt{accounts} 两个应用。在 \texttt{settings.py} 中注册应用、配置中文界面、上海时区、SQLite 数据库和登录跳转地址，并在顶层 \texttt{urls.py} 中完成账户路由与博客路由分发。
 
-业务逻辑实现围绕路由与视图展开。首页视图查询全部文章并按 \texttt{date\_added} 排序；详情视图根据文章编号读取单条记录；新增视图在 GET 请求中显示空表单，在 POST 请求中验证并保存数据；编辑视图先取得指定文章，再根据请求方法决定回填或更新；个人文章列表则通过 \texttt{filter(owner=request.user)} 只返回当前登录用户的数据。路由配置中把公开页面与受保护页面分开，使首页和详情允许匿名访问，而新增、编辑和个人列表统一使用登录装饰器。
+\subsection{数据模型与演示数据}
 
-页面实现采用 Django 模板继承机制。基础模板集中定义页头、导航、消息提示和页脚，并根据 \texttt{user.is\_authenticated} 切换登录、注册、用户名、写文章、我的文章和退出入口；首页模板使用文章卡片按时间顺序展示标题、摘要、作者和日期；详情模板负责呈现完整正文；表单模板复用 \texttt{BlogPostForm} 渲染标题与正文输入框。样式部分使用独立 CSS 完成卡片布局、表单状态、消息提示和移动端适配，使页面在桌面与窄屏环境下都能正常使用。
+编写 \texttt{BlogPost} 模型，设置标题、正文、创建时间、更新时间以及关联内置用户的作者外键，并在 \texttt{Meta} 中按 \texttt{date\_added} 排序。随后执行 \texttt{makemigrations} 与 \texttt{migrate} 生成数据表，在 \texttt{admin.py} 注册模型，并编写 \texttt{seed\_demo} 命令：该命令可重复执行，自动创建超级用户 \texttt{admin} 和三篇演示文章。
 
-认证与权限实现贯穿了所有写操作。注册页面复用 \texttt{UserCreationForm}，验证成功后调用 \texttt{login()} 建立会话；登录和退出使用 Django 自带视图，并通过配置项统一跳转行为。发布文章时，表单只提交标题和正文，视图在保存前将当前用户写入 \texttt{owner} 字段，避免客户端伪造作者；编辑文章时，先比较文章作者与请求用户，不一致时直接返回 HTTP 404；个人文章列表则从查询层限制数据范围。由此形成“公开阅读、登录写入、作者编辑”的访问规则。
+\subsection{路由、视图与表单逻辑}
 
-测试与排错阶段共编写 9 项 TestCase，分别验证首页和详情的公开访问、未登录发布跳转、新增文章作者绑定、作者编辑、非作者编辑返回 404、个人文章过滤及注册自动登录。测试过程中出现过测试模块与自动生成 \texttt{tests.py} 文件同名的问题，导致测试发现失败；将测试文件整理到独立的 \texttt{tests/} 包后解决。另一个问题是 SQLite 数据库文件无法写入，通过核对项目目录权限并重新执行迁移排除故障。完成功能验证后，补充 \texttt{requirements.txt}、README、演示数据命令以及 Windows 和 Linux 启动脚本，使项目可以从 GitHub 下载后直接安装运行。
+实现首页、文章详情、发布、编辑和个人文章列表五类视图，并通过 \texttt{@login\_required} 将公开阅读与受保护写入分开。新增和编辑共用 \texttt{BlogPostForm}，新增时在保存前写入 \texttt{owner=request.user}；编辑时先比较文章作者与当前用户，不一致直接返回 \texttt{Http404}；个人列表使用 \texttt{filter(owner=request.user)}限定查询范围。
 
-为保证结果可复现，在已激活的虚拟环境中按以下顺序执行：
+\subsection{模板样式与认证流程}
 
-\begin{lstlisting}[language=bash]
-python -m pip install -r requirements.txt
-python manage.py migrate
-python manage.py seed_demo
-python manage.py runserver
-\end{lstlisting}
+基础模板统一页头、导航、消息提示和页脚，并根据 \texttt{user.is\_authenticated} 切换登录、注册、用户名、写文章、我的文章和退出入口；首页、详情和表单模板分别使用文章卡片、正文排版和表单回显，CSS 负责响应式布局。认证部分接入 \texttt{UserCreationForm}、登录退出视图和 \texttt{login()}，并在 POST 表单中加入 CSRF 令牌。
 
-其中 \texttt{seed\_demo} 会自动创建 \texttt{admin} 账号和三篇演示文章；\texttt{runserver} 启动后访问 \texttt{http://127.0.0.1:8000/}。Windows 和 Linux 一键脚本内部包含相同步骤，因此从 GitHub 下载后不需要手工修改数据库或路径。
+\subsection{测试、排错与复现}
+
+编写 9 项 \texttt{TestCase}，覆盖公开访问、未登录跳转、作者绑定、作者编辑、非作者返回 404、个人文章过滤和注册自动登录。排错时解决了测试模块与自动生成 \texttt{tests.py} 同名的问题，将测试拆入独立 \texttt{tests/} 包，并通过核对目录权限修复 SQLite 写入异常。项目最终补充 \texttt{requirements.txt}、README 与 Windows/Linux 脚本；复现时依次执行 \texttt{pip install -r requirements.txt}、\texttt{python manage.py migrate}、\texttt{python manage.py seed\_demo} 和 \texttt{python manage.py runserver}，随后访问 \texttt{http://127.0.0.1:8000/}。
 
 \section{实验结果}
 
@@ -351,6 +335,17 @@ python manage.py runserver
 
 执行 \texttt{python manage.py test} 后，9 项测试全部通过，Django 系统检查未发现异常。测试覆盖首页与详情页的公开访问、未登录用户发布文章时跳转登录页、新增文章自动绑定作者、作者编辑文章、非作者编辑返回 HTTP 404、“我的文章”仅显示当前用户内容，以及注册后自动建立登录会话等关键流程。测试结果说明系统的公开阅读、身份认证、数据归属和编辑授权能够在同一套请求链路中正确协同。
 
+\section{个人贡献}
+
+\textbf{需求拆解与项目结构。}在阅读课程第 18、19 章要求和 Learning Log 案例后，将原本“主题—条目”的两层模型改写为适合博客场景的 \texttt{BlogPost} 单层文章结构，并据此划分 \texttt{blogs} 与 \texttt{accounts} 两个应用。确定首页和文章详情公开、发布编辑需登录、只有文章作者可修改的权限边界，并在 \texttt{settings.py} 与顶层 \texttt{urls.py} 中完成应用注册、中文界面、登录跳转和路由分发。
+
+\textbf{数据模型与后台管理。}设计并实现 \texttt{BlogPost} 的标题、正文、创建时间、更新时间和作者外键，设置 \texttt{on\_delete=CASCADE}、\texttt{related\_name} 与按 \texttt{date\_added} 排序的 \texttt{Meta} 配置；执行迁移生成数据表，在 \texttt{admin.py} 注册模型，并编写 \texttt{seed\_demo} 命令自动创建超级用户和三篇示例文章，使数据库初始化不依赖手工录入。
+
+\textbf{路由、视图与表单逻辑。}实现首页、文章详情、发布、编辑和个人文章列表五类视图：首页按时间顺序读取全部文章，个人列表使用 \texttt{filter(owner=request.user)} 限定范围；新增和编辑共用 \texttt{BlogPostForm}，仅暴露标题和正文两个字段。新增时在 \texttt{POST} 验证通过后先使用 \texttt{commit=False}，再写入 \texttt{owner=request.user}；编辑前先比较文章作者与请求用户，不一致直接抛出 \texttt{Http404}，防止通过修改 URL 编辑他人文章。
+
+\textbf{模板、样式与认证流程。}使用模板继承建立统一的基础页面，根据 \texttt{user.is\_authenticated} 切换登录、注册、用户名、写文章、我的文章和退出入口；实现首页文章卡片、详情正文、表单回显和消息提示，并用独立 CSS 完成表单状态与移动端适配。认证部分复用 \texttt{UserCreationForm}、Django 登录退出视图和 \texttt{login()}，同时在表单中加入 CSRF 令牌，使注册、登录和文章提交形成完整会话流程。
+
+\textbf{测试、排错与可复现交付。}编写 9 项 \texttt{TestCase}，覆盖公开访问、未登录跳转、作者绑定、作者编辑、非作者返回 404、个人文章过滤和注册自动登录。针对测试文件与自动生成的 \texttt{tests.py} 同名的问题，将测试拆分为独立 \texttt{tests/} 包；针对 SQLite 写入权限问题，核对目录权限后重新执行迁移。最后整理 \texttt{requirements.txt}、README、演示数据命令及 Windows/Linux 运行脚本，并完成 GitHub 公开发布和报告截图。
 \section{讨论与总结}
 
 从实现结果看，项目已经完成从数据建模到权限控制的完整 Web 开发链路。Django 的 MTV 分层使页面展示、业务逻辑与数据访问保持清晰边界；\texttt{ModelForm} 减少了重复的表单验证代码；内置认证系统则为注册、登录和会话管理提供了可靠基础。
